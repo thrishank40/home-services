@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found – SmartHomeAI{% endblock %}
+{% block content %}
+<div class="error-page">
+    <div class="error-content">
+        <div class="error-code">404</div>
+        <h1>Page Not Found</h1>
+        <p>Oops! The page you're looking for doesn't exist or has been moved.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-primary btn-large">🏠 Back to Home</a>
+            <a href="{{ url_for('diagnose') }}" class="btn btn-ghost btn-large">🔍 Diagnose Issue</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Analytics – Admin{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="admin-header">
+    <div><h1 class="page-title">📈 Analytics & Insights</h1><p class="page-subtitle">Comprehensive platform performance analytics</p></div>
+    <div class="admin-nav-actions"><a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost">← Dashboard</a></div>
+</div>
+<div class="analytics-container">
+    <div class="charts-row">
+        <div class="chart-card glass-card">
+            <h3 class="chart-title">📊 Bookings by Category</h3>
+            <canvas id="catBookingChart" height="260"></canvas>
+        </div>
+        <div class="chart-card glass-card">
+            <h3 class="chart-title">🎯 Bookings by Severity</h3>
+            <canvas id="sevBookingChart" height="260"></canvas>
+        </div>
+    </div>
+
+    <!-- Customer Satisfaction -->
+    <div class="glass-card" style="padding:1.5rem;margin-top:1.5rem">
+        <h3 class="chart-title">⭐ Customer Satisfaction</h3>
+        <div class="satisfaction-display">
+            <div class="sat-score">
+                <span class="sat-num">{{ avg_rating }}</span>
+                <span class="sat-label">Average Rating</span>
+            </div>
+            <div class="sat-bars">
+                {% for r in rating_dist %}
+                <div class="sat-bar-row">
+                    <span class="sat-bar-label">{{ r.rating }} ★</span>
+                    <div class="sat-bar-wrap"><div class="sat-bar-fill" style="width:{{ (r.cnt / (rating_dist|map(attribute='cnt')|sum or 1)) * 100 }}%"></div></div>
+                    <span class="sat-bar-count">{{ r.cnt }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Workers -->
+    <div class="glass-card" style="padding:1.5rem;margin-top:1.5rem">
+        <h3 class="chart-title">🏆 Top Performing Workers</h3>
+        {% if top_workers %}
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Rank</th><th>Name</th><th>Category</th><th>Rating</th><th>Reviews</th><th>Jobs</th></tr></thead>
+                <tbody>
+                    {% for w in top_workers %}
+                    <tr>
+                        <td>🥇 {{ loop.index }}</td>
+                        <td>{{ w.name }}</td>
+                        <td><span class="cat-badge cat-{{ w.category | lower }}">{{ w.category }}</span></td>
+                        <td>⭐ {{ w.rating }}</td>
+                        <td>{{ w.total_reviews }}</td>
+                        <td>{{ w.jobs_completed }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const catBData = {{ cat_bookings | tojson }};
+if (catBData.length > 0) {
+    new Chart(document.getElementById('catBookingChart'), {
+        type: 'bar',
+        data: { labels: catBData.map(r => r.predicted_category), datasets: [{ label: 'Bookings', data: catBData.map(r => r.cnt), backgroundColor: ['#4f8ff7','#f59e0b','#ef4444','#a78bfa','#34d399'], borderRadius: 8 }] },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+}
+const sevBData = {{ sev_bookings | tojson }};
+if (sevBData.length > 0) {
+    new Chart(document.getElementById('sevBookingChart'), {
+        type: 'doughnut',
+        data: { labels: sevBData.map(r => r.severity), datasets: [{ data: sevBData.map(r => r.cnt), backgroundColor: ['#34d399','#f59e0b','#ef4444'], borderWidth: 2 }] },
+        options: { responsive: true, cutout: '65%' }
+    });
+}
+</script>
+{% endblock %}

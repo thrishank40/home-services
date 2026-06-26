@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}My Jobs – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1 class="page-title">📋 My Jobs</h1>
+        <p class="page-subtitle">Manage your service requests and job history</p>
+    </div>
+</div>
+
+<div class="dashboard-container">
+    <div class="filter-bar glass-card">
+        <span class="filter-label">Filter:</span>
+        <div class="filter-pills">
+            <a href="{{ url_for('worker_bookings', status='all') }}" class="filter-pill {% if status_filter == 'all' %}active{% endif %}">All</a>
+            <a href="{{ url_for('worker_bookings', status='Requested') }}" class="filter-pill {% if status_filter == 'Requested' %}active{% endif %}">Pending</a>
+            <a href="{{ url_for('worker_bookings', status='Accepted') }}" class="filter-pill {% if status_filter == 'Accepted' %}active{% endif %}">Accepted</a>
+            <a href="{{ url_for('worker_bookings', status='In Progress') }}" class="filter-pill {% if status_filter == 'In Progress' %}active{% endif %}">In Progress</a>
+            <a href="{{ url_for('worker_bookings', status='Completed') }}" class="filter-pill {% if status_filter == 'Completed' %}active{% endif %}">Completed</a>
+        </div>
+    </div>
+
+    {% if bookings %}
+    <div class="bookings-cards">
+        {% for b in bookings %}
+        <div class="booking-card glass-card" id="booking-{{ b.id }}">
+            <div class="booking-card-header">
+                <span class="booking-id">#{{ "%04d" | format(b.id) }}</span>
+                <span class="status-badge status-{{ b.status | lower | replace(' ', '-') }}" id="status-{{ b.id }}">{{ b.status }}</span>
+            </div>
+            <div class="booking-card-body">
+                <p class="booking-issue-text">{{ b.issue_description }}</p>
+                <div class="booking-card-meta">
+                    <span><span class="sev-badge sev-{{ b.severity | lower }}">{{ b.severity }}</span></span>
+                    <span>💰 ₹{{ "%.0f"|format(b.estimated_cost * 83) }}</span>
+                    <span>📅 {{ b.created_at[:10] }}</span>
+                    {% if b.customer_address %}<span>📍 {{ b.customer_address }}</span>{% endif %}
+                </div>
+            </div>
+            <div class="booking-card-actions" id="actions-{{ b.id }}">
+                {% if b.status == 'Requested' %}
+                <button onclick="updateBooking({{ b.id }}, 'accept')" class="btn btn-primary btn-sm">✅ Accept</button>
+                <button onclick="updateBooking({{ b.id }}, 'reject')" class="btn btn-ghost btn-sm">❌ Decline</button>
+                {% elif b.status == 'Accepted' %}
+                <button onclick="updateBooking({{ b.id }}, 'start')" class="btn btn-primary btn-sm">🚀 Start Job</button>
+                {% elif b.status == 'In Progress' %}
+                <button onclick="updateBooking({{ b.id }}, 'complete')" class="btn btn-primary btn-sm">✅ Mark Complete</button>
+                {% elif b.status == 'Completed' %}
+                <span class="completed-label">✅ Job Completed</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state glass-card">
+        <div class="empty-icon">📭</div>
+        <h3>No jobs found</h3>
+        <p>{% if status_filter != 'all' %}No jobs with "{{ status_filter }}" status.{% else %}No service requests yet. Stay available to receive new requests!{% endif %}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function updateBooking(id, action) {
+    const fd = new FormData();
+    fd.append('booking_id', id);
+    fd.append('action', action);
+    fetch('/worker/update-booking', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Job updated: ' + data.status, 'success');
+                setTimeout(() => location.reload(), 800);
+            } else {
+                showToast('Failed: ' + (data.error || 'Unknown error'), 'error');
+            }
+        });
+}
+</script>
+{% endblock %}

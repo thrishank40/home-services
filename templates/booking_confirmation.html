@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="confirmation-page">
+    <div class="glass-card" style="padding:2.5rem">
+        <div class="conf-icon-wrap">
+            <div class="conf-checkmark">✓</div>
+        </div>
+        <h1 class="conf-title">Booking Confirmed!</h1>
+        <p class="conf-subtitle">Your service request has been submitted successfully.</p>
+
+        <div class="booking-id-box">
+            <span class="bid-label">Booking ID</span>
+            <span class="bid-value">#{{ "%04d" | format(booking.id) }}</span>
+        </div>
+
+        <div class="conf-details glass-card">
+            <h3 class="conf-details-title">📋 Booking Details</h3>
+            <div class="conf-row"><span class="conf-key">📝 Issue</span><span class="conf-val issue-text">{{ booking.issue_description[:80] }}{% if booking.issue_description|length > 80 %}…{% endif %}</span></div>
+            <div class="conf-row"><span class="conf-key">🏷️ Category</span><span class="conf-val cat-badge cat-{{ booking.predicted_category | lower }}">{{ booking.predicted_category }}</span></div>
+            <div class="conf-row"><span class="conf-key">📊 Severity</span><span class="conf-val sev-badge sev-{{ booking.severity | lower }}">{{ booking.severity }}</span></div>
+            <div class="conf-row"><span class="conf-key">💰 Est. Cost</span><span class="conf-val">₹{{ "%.0f"|format(booking.estimated_cost * 83) }}</span></div>
+            <div class="conf-row"><span class="conf-key">👷 Worker</span><span class="conf-val">{{ booking.worker_name }}</span></div>
+            <div class="conf-row"><span class="conf-key">📋 Status</span><span class="conf-val status-badge status-{{ booking.status | lower | replace(' ', '-') }}">{{ booking.status }}</span></div>
+            <div class="conf-row"><span class="conf-key">💳 Payment</span><span class="conf-val">{{ booking.payment_status }}</span></div>
+        </div>
+
+        <div class="conf-next-steps glass-card">
+            <h3>📌 What Happens Next?</h3>
+            <ol class="next-steps-list">
+                <li>The worker will review and accept your request</li>
+                <li>You'll receive a notification when accepted</li>
+                <li>The worker will begin work and update status</li>
+                <li>After completion, make payment and leave a review</li>
+            </ol>
+        </div>
+
+        <div class="conf-actions">
+            <a href="{{ url_for('booking_tracking', booking_id=booking.id) }}" class="btn btn-primary btn-large">📍 Track Booking</a>
+            {% if booking.status == 'Completed' and booking.payment_status != 'Paid' %}
+            <a href="{{ url_for('payment', booking_id=booking.id) }}" class="btn btn-ghost btn-large">💳 Pay Now</a>
+            {% endif %}
+            <a href="{{ url_for('diagnose') }}" class="btn btn-ghost btn-large">🔍 New Diagnosis</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

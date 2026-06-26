@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Track Booking – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1 class="page-title">📍 Track Booking #{{ "%04d" | format(booking.id) }}</h1>
+        <p class="page-subtitle">Real-time status tracking for your service request</p>
+    </div>
+</div>
+
+<div class="tracking-container">
+    <!-- Status Timeline -->
+    <div class="glass-card tracking-timeline">
+        <h3>Service Timeline</h3>
+        {% set statuses = ['Requested', 'Accepted', 'In Progress', 'Completed'] %}
+        {% set current_idx = statuses.index(booking.status) if booking.status in statuses else -1 %}
+
+        <div class="timeline">
+            {% for s in statuses %}
+            {% set idx = loop.index0 %}
+            <div class="timeline-step {% if idx <= current_idx %}active{% endif %} {% if idx == current_idx %}current{% endif %}">
+                <div class="timeline-dot">
+                    {% if idx < current_idx %}✓{% elif idx == current_idx %}●{% else %}○{% endif %}
+                </div>
+                <div class="timeline-content">
+                    <span class="timeline-status">{{ s }}</span>
+                    {% if s == 'Requested' %}
+                    <span class="timeline-desc">Booking submitted on {{ booking.created_at[:10] }}</span>
+                    {% elif s == 'Accepted' and idx <= current_idx %}
+                    <span class="timeline-desc">Worker accepted your request</span>
+                    {% elif s == 'In Progress' and idx <= current_idx %}
+                    <span class="timeline-desc">Worker is currently on the job</span>
+                    {% elif s == 'Completed' and idx <= current_idx %}
+                    <span class="timeline-desc">Service completed {{ booking.completed_at[:10] if booking.completed_at else '' }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% if not loop.last %}
+            <div class="timeline-line {% if idx < current_idx %}active{% endif %}"></div>
+            {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if booking.status == 'Cancelled' %}
+        <div class="alert alert-critical" style="margin-top:1.5rem">
+            <div class="alert-icon">❌</div>
+            <div class="alert-body">
+                <h3 class="alert-title">Booking Cancelled</h3>
+                <p>This booking was cancelled. Please create a new diagnosis to book another worker.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Booking Details -->
+    <div class="glass-card tracking-details">
+        <h3>Booking Details</h3>
+        <div class="conf-row"><span class="conf-key">📝 Issue</span><span class="conf-val issue-text">{{ booking.issue_description }}</span></div>
+        <div class="conf-row"><span class="conf-key">🏷️ Category</span><span class="conf-val cat-badge cat-{{ booking.predicted_category | lower }}">{{ booking.predicted_category }}</span></div>
+        <div class="conf-row"><span class="conf-key">📊 Severity</span><span class="conf-val sev-badge sev-{{ booking.severity | lower }}">{{ booking.severity }}</span></div>
+        <div class="conf-row"><span class="conf-key">💰 Estimated Cost</span><span class="conf-val">₹{{ "%.0f"|format(booking.estimated_cost * 83) }}</span></div>
+        <div class="conf-row"><span class="conf-key">💳 Payment</span><span class="conf-val status-badge status-{{ 'completed' if booking.payment_status == 'Paid' else 'requested' }}">{{ booking.payment_status }}</span></div>
+        <div class="conf-row"><span class="conf-key">📅 Booked</span><span class="conf-val">{{ booking.created_at }}</span></div>
+    </div>
+
+    <!-- Worker Info -->
+    {% if worker %}
+    <div class="glass-card tracking-worker">
+        <h3>👷 Assigned Worker</h3>
+        <div class="tracking-worker-card">
+            <div class="worker-avatar">{{ worker.name[0] }}</div>
+            <div>
+                <h4>{{ worker.name }}</h4>
+                <span class="cat-badge cat-{{ worker.category | lower }}">{{ worker.category }}</span>
+                <p class="worker-phone">📞 {{ worker.phone }}</p>
+                <p class="worker-location">📍 {{ worker.location }}</p>
+            </div>
+        </div>
+        <a href="{{ url_for('worker_profile', worker_id=worker.id) }}" class="btn btn-ghost btn-sm">View Profile</a>
+    </div>
+    {% endif %}
+
+    <!-- Actions -->
+    <div class="tracking-actions">
+        {% if booking.status == 'Completed' and booking.payment_status != 'Paid' %}
+        <a href="{{ url_for('payment', booking_id=booking.id) }}" class="btn btn-primary btn-large">💳 Pay Now</a>
+        {% endif %}
+        {% if booking.status == 'Completed' %}
+        <a href="{{ url_for('review_booking', booking_id=booking.id) }}" class="btn btn-ghost btn-large">⭐ Leave Review</a>
+        {% endif %}
+        <a href="{{ url_for('index') }}" class="btn btn-ghost btn-large">🏠 Home</a>
+    </div>
+</div>
+{% endblock %}

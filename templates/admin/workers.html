@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Manage Workers – Admin{% endblock %}
+{% block content %}
+<div class="admin-header">
+    <div><h1 class="page-title">👷 Worker Management</h1><p class="page-subtitle">View and manage all registered service workers</p></div>
+    <div class="admin-nav-actions">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost">← Dashboard</a>
+        <a href="{{ url_for('admin_logout') }}" class="btn btn-ghost btn-danger">Logout</a>
+    </div>
+</div>
+<div class="glass-card" style="padding:1.5rem">
+    {% if workers %}
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Experience</th><th>Rating</th><th>Reviews</th><th>Jobs</th><th>Location</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for w in workers %}
+                <tr>
+                    <td>{{ w.id }}</td>
+                    <td><a href="{{ url_for('worker_profile', worker_id=w.id) }}">{{ w.name }}</a></td>
+                    <td><span class="cat-badge cat-{{ w.category | lower }}">{{ w.category }}</span></td>
+                    <td>{{ w.experience_years }} yrs</td>
+                    <td>⭐ {{ w.rating }}</td>
+                    <td>{{ w.total_reviews }}</td>
+                    <td>{{ w.jobs_completed }}</td>
+                    <td>{{ w.location }}</td>
+                    <td><span class="status-badge status-{{ 'completed' if w.available else 'cancelled' }}">{{ 'Available' if w.available else 'Unavailable' }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-icon">👷</div><h3>No workers registered</h3></div>
+    {% endif %}
+</div>
+{% endblock %}

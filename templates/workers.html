@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Available Workers – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1 class="page-title">👷 Available Workers</h1>
+        <p class="page-subtitle">
+            {% if prediction %}
+                Professionals matched for <span class="cat-text">{{ category }}</span> service
+            {% else %}
+                Browse all available service professionals
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+{% if prediction %}
+<div class="prediction-summary-bar glass-card">
+    <div class="psb-item"><span class="psb-label">Category</span><span class="psb-value cat-badge cat-{{ prediction.category | lower }}">{{ prediction.category }}</span></div>
+    <div class="psb-item"><span class="psb-label">Severity</span><span class="psb-value sev-badge sev-{{ prediction.severity | lower }}">{{ prediction.severity }}</span></div>
+    <div class="psb-item"><span class="psb-label">Est. Cost</span><span class="psb-value">₹{{ "%.0f"|format(prediction.estimated_cost * 83) }}</span></div>
+    <div class="psb-item"><span class="psb-label">Confidence</span><span class="psb-value">{{ prediction.confidence }}%</span></div>
+</div>
+{% endif %}
+
+<div class="workers-container">
+    <!-- Legend -->
+    <div class="workers-legend">
+        <div class="legend-item"><span class="legend-dot recommended"></span> Category Match (Recommended)</div>
+        <div class="legend-item"><span class="legend-dot other"></span> Other Available Workers</div>
+    </div>
+
+    {% if workers %}
+    <div class="workers-grid">
+        {% for item in workers %}
+        {% set w = item.worker %}
+        <div class="worker-card glass-card {% if w.category == category %}worker-match{% endif %}">
+            {% if w.category == category %}
+            <span class="worker-match-badge">✅ Recommended</span>
+            {% endif %}
+            <div class="worker-info">
+                <div class="worker-avatar">{{ w.name[0] }}</div>
+                <div>
+                    <h3 class="worker-name">{{ w.name }}</h3>
+                    <span class="cat-badge cat-{{ w.category | lower }}">{{ w.category }}</span>
+                </div>
+            </div>
+            <div class="worker-stats">
+                <div class="wstat">
+                    <span class="wstat-icon">⭐</span>
+                    <span class="wstat-val">{{ w.rating }}</span>
+                    <span class="wstat-label">Rating</span>
+                </div>
+                <div class="wstat">
+                    <span class="wstat-icon">🕐</span>
+                    <span class="wstat-val">{{ w.experience_years }}yr</span>
+                    <span class="wstat-label">Exp</span>
+                </div>
+                <div class="wstat">
+                    <span class="wstat-icon">✅</span>
+                    <span class="wstat-val">{{ w.jobs_completed }}</span>
+                    <span class="wstat-label">Jobs</span>
+                </div>
+                <div class="wstat">
+                    <span class="wstat-icon">📍</span>
+                    <span class="wstat-val">{{ "%.1f"|format(item.distance) }}km</span>
+                    <span class="wstat-label">Away</span>
+                </div>
+            </div>
+            <div class="worker-location">📍 {{ w.location }}</div>
+            {% if w.bio %}
+            <p style="font-size:0.82rem;color:var(--text-secondary);line-height:1.5">{{ w.bio[:80] }}{% if w.bio|length > 80 %}…{% endif %}</p>
+            {% endif %}
+            <div class="worker-actions-row">
+                <form method="POST" action="{{ url_for('book') }}" style="display:contents">
+                    <input type="hidden" name="worker_id" value="{{ w.id }}">
+                    <input type="hidden" name="worker_name" value="{{ w.name }}">
+                    <button type="submit" class="btn btn-primary btn-sm">📅 Book Now</button>
+                </form>
+                <a href="{{ url_for('worker_profile', worker_id=w.id) }}" class="btn btn-ghost btn-sm">View Profile</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state glass-card">
+        <div class="empty-icon">👷</div>
+        <h3>No workers available</h3>
+        <p>No workers match your criteria. Try a different search or check back later.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

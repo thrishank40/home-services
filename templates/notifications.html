@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Notifications – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1 class="page-title">🔔 Notifications</h1>
+        <p class="page-subtitle">Stay updated on your bookings and services</p>
+    </div>
+</div>
+
+<div class="dashboard-container">
+    {% if notifications %}
+    <div class="notifications-list">
+        {% for n in notifications %}
+        <div class="notif-item glass-card {% if not n.is_read %}notif-unread{% endif %}">
+            <div class="notif-icon">
+                {% if n.type == 'success' %}✅{% elif n.type == 'error' %}❌{% elif n.type == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+            </div>
+            <div class="notif-body">
+                <h4 class="notif-title">{{ n.title }}</h4>
+                <p class="notif-message">{{ n.message }}</p>
+                <span class="notif-time">{{ n.created_at }}</span>
+            </div>
+            {% if n.link %}
+            <a href="{{ n.link }}" class="btn btn-ghost btn-sm">View →</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state glass-card">
+        <div class="empty-icon">🔕</div>
+        <h3>No notifications</h3>
+        <p>You're all caught up! Notifications about your bookings will appear here.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

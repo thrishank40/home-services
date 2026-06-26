@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Admin Login – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card glass-card">
+        <div class="auth-icon">🛡️</div>
+        <h2>Admin Access</h2>
+        <p class="auth-subtitle">Enter your admin credentials</p>
+
+        <form method="POST" action="{{ url_for('admin_login') }}">
+            <div class="form-group">
+                <label class="form-label" for="email">Admin Email</label>
+                <input type="email" id="email" name="email" class="form-input" placeholder="admin@smarthomeai.com" required autofocus>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-input" placeholder="Enter admin password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full btn-large">Login →</button>
+        </form>
+        <p class="auth-footer"><a href="{{ url_for('login') }}">← Back to User Login</a></p>
+        <div class="auth-demo-accounts">
+            <p class="demo-title">Default Admin</p>
+            <div class="demo-account" style="margin:0 auto">
+                <code>admin@smarthomeai.com</code>
+                <code>admin123</code>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Booking History – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1 class="page-title">📋 My Bookings</h1>
+        <p class="page-subtitle">View and manage all your service bookings</p>
+    </div>
+</div>
+
+<div class="dashboard-container">
+    <!-- Filters -->
+    <div class="filter-bar glass-card">
+        <span class="filter-label">Filter by status:</span>
+        <div class="filter-pills">
+            <a href="{{ url_for('customer_bookings', status='all') }}" class="filter-pill {% if status_filter == 'all' %}active{% endif %}">All</a>
+            <a href="{{ url_for('customer_bookings', status='Requested') }}" class="filter-pill {% if status_filter == 'Requested' %}active{% endif %}">Requested</a>
+            <a href="{{ url_for('customer_bookings', status='Accepted') }}" class="filter-pill {% if status_filter == 'Accepted' %}active{% endif %}">Accepted</a>
+            <a href="{{ url_for('customer_bookings', status='In Progress') }}" class="filter-pill {% if status_filter == 'In Progress' %}active{% endif %}">In Progress</a>
+            <a href="{{ url_for('customer_bookings', status='Completed') }}" class="filter-pill {% if status_filter == 'Completed' %}active{% endif %}">Completed</a>
+            <a href="{{ url_for('customer_bookings', status='Cancelled') }}" class="filter-pill {% if status_filter == 'Cancelled' %}active{% endif %}">Cancelled</a>
+        </div>
+    </div>
+
+    {% if bookings %}
+    <div class="bookings-cards">
+        {% for b in bookings %}
+        <div class="booking-card glass-card">
+            <div class="booking-card-header">
+                <span class="booking-id">#{{ "%04d" | format(b.id) }}</span>
+                <span class="status-badge status-{{ b.status | lower | replace(' ', '-') }}">{{ b.status }}</span>
+            </div>
+            <div class="booking-card-body">
+                <p class="booking-issue-text">{{ b.issue_description[:100] }}{% if b.issue_description|length > 100 %}…{% endif %}</p>
+                <div class="booking-card-meta">
+                    <span><span class="cat-badge cat-{{ b.predicted_category | lower }}">{{ b.predicted_category }}</span></span>
+                    <span><span class="sev-badge sev-{{ b.severity | lower }}">{{ b.severity }}</span></span>
+                    <span>💰 ₹{{ "%.0f"|format(b.estimated_cost * 83) }}</span>
+                    <span>👷 {{ b.worker_name }}</span>
+                    <span>📅 {{ b.created_at[:10] }}</span>
+                </div>
+            </div>
+            <div class="booking-card-actions">
+                <a href="{{ url_for('booking_tracking', booking_id=b.id) }}" class="btn btn-primary btn-sm">Track Status</a>
+                {% if b.status == 'Completed' and b.payment_status != 'Paid' %}
+                <a href="{{ url_for('payment', booking_id=b.id) }}" class="btn btn-ghost btn-sm">Pay Now</a>
+                {% endif %}
+                {% if b.status == 'Completed' %}
+                <a href="{{ url_for('review_booking', booking_id=b.id) }}" class="btn btn-ghost btn-sm">⭐ Review</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state glass-card">
+        <div class="empty-icon">📭</div>
+        <h3>No bookings found</h3>
+        <p>{% if status_filter != 'all' %}No bookings with "{{ status_filter }}" status.{% else %}You haven't made any bookings yet.{% endif %}</p>
+        <a href="{{ url_for('diagnose') }}" class="btn btn-primary">🔍 Start Diagnosis</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

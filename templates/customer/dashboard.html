@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1 class="page-title">📊 My Dashboard</h1>
+        <p class="page-subtitle">Welcome back, {{ session.user_name }}! Here's your activity overview.</p>
+    </div>
+</div>
+
+<div class="dashboard-container">
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card glass-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+                <div class="stat-num">{{ total_bookings }}</div>
+                <div class="stat-title">Total Bookings</div>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <div class="stat-num">{{ completed }}</div>
+                <div class="stat-title">Completed</div>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">🔄</div>
+            <div class="stat-info">
+                <div class="stat-num">{{ pending }}</div>
+                <div class="stat-title">Active</div>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">🤖</div>
+            <div class="stat-info">
+                <div class="stat-num">{{ predictions_count }}</div>
+                <div class="stat-title">AI Diagnoses</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions glass-card">
+        <h3>⚡ Quick Actions</h3>
+        <div class="actions-grid">
+            <a href="{{ url_for('diagnose') }}" class="action-card">
+                <span class="action-icon">🔍</span>
+                <span class="action-label">New Diagnosis</span>
+            </a>
+            <a href="{{ url_for('customer_bookings') }}" class="action-card">
+                <span class="action-icon">📋</span>
+                <span class="action-label">My Bookings</span>
+            </a>
+            <a href="{{ url_for('customer_favorites') }}" class="action-card">
+                <span class="action-icon">❤️</span>
+                <span class="action-label">Favorites</span>
+            </a>
+            <a href="{{ url_for('notifications') }}" class="action-card">
+                <span class="action-icon">🔔</span>
+                <span class="action-label">Notifications</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="glass-card dashboard-section">
+        <div class="section-header">
+            <h3>🕐 Recent Bookings</h3>
+            <a href="{{ url_for('customer_bookings') }}" class="btn btn-ghost btn-sm">View All</a>
+        </div>
+        {% if bookings %}
+        <div class="bookings-list">
+            {% for b in bookings %}
+            <div class="booking-item">
+                <div class="booking-item-left">
+                    <span class="booking-id">#{{ "%04d" | format(b.id) }}</span>
+                    <div class="booking-details">
+                        <span class="booking-issue">{{ b.issue_description[:60] }}{% if b.issue_description|length > 60 %}…{% endif %}</span>
+                        <span class="booking-meta">{{ b.worker_name }} · {{ b.created_at[:10] }}</span>
+                    </div>
+                </div>
+                <div class="booking-item-right">
+                    <span class="cat-badge cat-{{ b.predicted_category | lower }}">{{ b.predicted_category }}</span>
+                    <span class="status-badge status-{{ b.status | lower | replace(' ', '-') }}">{{ b.status }}</span>
+                    <a href="{{ url_for('booking_tracking', booking_id=b.id) }}" class="btn btn-ghost btn-sm">Track →</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state-sm">
+            <p>No bookings yet. <a href="{{ url_for('diagnose') }}">Start a diagnosis</a> to book your first service!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Spending Summary -->
+    <div class="glass-card dashboard-section">
+        <h3>💰 Spending Summary</h3>
+        <div class="spending-display">
+            <span class="spending-amount">₹{{ "%.0f"|format(total_spent) }}</span>
+            <span class="spending-label">Total Spent on Services</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

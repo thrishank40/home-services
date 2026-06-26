@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Register – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card glass-card">
+        <div class="auth-icon">🏠</div>
+        <h2>Create Your Account</h2>
+        <p class="auth-subtitle">Join SmartHomeAI to get AI-powered home maintenance</p>
+
+        <form method="POST" action="{{ url_for('register') }}" id="registerForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="name">Full Name</label>
+                    <input type="text" id="name" name="name" class="form-input" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" id="email" name="email" class="form-input" placeholder="you@example.com" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" class="form-input" placeholder="+91-XXXXX-XXXXX" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-input" placeholder="Min 6 characters" minlength="6" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-input" placeholder="Repeat password" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">I am a</label>
+                <div class="role-selector">
+                    <label class="role-option">
+                        <input type="radio" name="role" value="customer" checked onchange="toggleWorkerFields()">
+                        <span class="role-card">
+                            <span class="role-icon">👤</span>
+                            <span class="role-name">Customer</span>
+                            <span class="role-desc">I need home services</span>
+                        </span>
+                    </label>
+                    <label class="role-option">
+                        <input type="radio" name="role" value="worker" onchange="toggleWorkerFields()">
+                        <span class="role-card">
+                            <span class="role-icon">👷</span>
+                            <span class="role-name">Service Worker</span>
+                            <span class="role-desc">I provide services</span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="workerFields" class="worker-fields hidden">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="category">Service Category</label>
+                        <select id="category" name="category" class="form-input">
+                            <option value="Plumbing">💧 Plumbing</option>
+                            <option value="Electrical">⚡ Electrical</option>
+                            <option value="Civil">🧱 Civil / Structural</option>
+                            <option value="Appliance">🔌 Appliance Repair</option>
+                            <option value="Carpentry">🪵 Carpentry</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="experience">Years of Experience</label>
+                        <input type="number" id="experience" name="experience" class="form-input" value="1" min="0" max="50">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="location">Service Location</label>
+                    <input type="text" id="location" name="location" class="form-input" placeholder="e.g., Koramangala, Bangalore">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full btn-large">Create Account</button>
+        </form>
+
+        <p class="auth-footer">Already have an account? <a href="{{ url_for('login') }}">Log in →</a></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleWorkerFields() {
+    const isWorker = document.querySelector('input[name="role"]:checked').value === 'worker';
+    document.getElementById('workerFields').classList.toggle('hidden', !isWorker);
+}
+</script>
+{% endblock %}

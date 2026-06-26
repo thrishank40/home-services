@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Worker Dashboard – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-inner">
+        <div class="worker-dash-header">
+            <div>
+                <h1 class="page-title">👷 Worker Dashboard</h1>
+                <p class="page-subtitle">Welcome, {{ worker.name }}! Manage your services and bookings.</p>
+            </div>
+            <div class="availability-toggle">
+                <span class="avail-label">Status:</span>
+                <button class="avail-btn {% if worker.available %}avail-on{% else %}avail-off{% endif %}" id="availBtn" onclick="toggleAvailability()">
+                    {{ 'Available' if worker.available else 'Unavailable' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-container">
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card glass-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+                <div class="stat-num">{{ total_bookings }}</div>
+                <div class="stat-title">Total Jobs</div>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <div class="stat-num">{{ completed }}</div>
+                <div class="stat-title">Completed</div>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">🔄</div>
+            <div class="stat-info">
+                <div class="stat-num">{{ pending }}</div>
+                <div class="stat-title">Pending</div>
+            </div>
+        </div>
+        <div class="stat-card glass-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-info">
+                <div class="stat-num">{{ worker.rating }}</div>
+                <div class="stat-title">Rating ({{ worker.total_reviews }} reviews)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Worker Profile Summary -->
+    <div class="glass-card dashboard-section">
+        <h3>📊 Performance Summary</h3>
+        <div class="perf-grid">
+            <div class="perf-item">
+                <span class="perf-label">Category</span>
+                <span class="cat-badge cat-{{ worker.category | lower }}">{{ worker.category }}</span>
+            </div>
+            <div class="perf-item">
+                <span class="perf-label">Experience</span>
+                <span class="perf-value">{{ worker.experience_years }} years</span>
+            </div>
+            <div class="perf-item">
+                <span class="perf-label">Jobs In Progress</span>
+                <span class="perf-value">{{ in_progress }}</span>
+            </div>
+            <div class="perf-item">
+                <span class="perf-label">Total Earnings</span>
+                <span class="perf-value earnings">₹{{ "%.0f"|format(worker.total_earnings) }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="glass-card dashboard-section">
+        <div class="section-header">
+            <h3>🕐 Recent Service Requests</h3>
+            <a href="{{ url_for('worker_bookings') }}" class="btn btn-ghost btn-sm">View All</a>
+        </div>
+        {% if bookings %}
+        <div class="bookings-list">
+            {% for b in bookings %}
+            <div class="booking-item">
+                <div class="booking-item-left">
+                    <span class="booking-id">#{{ "%04d" | format(b.id) }}</span>
+                    <div class="booking-details">
+                        <span class="booking-issue">{{ b.issue_description[:60] }}{% if b.issue_description|length > 60 %}…{% endif %}</span>
+                        <span class="booking-meta">{{ b.created_at[:10] }} · <span class="sev-badge sev-{{ b.severity | lower }}">{{ b.severity }}</span></span>
+                    </div>
+                </div>
+                <div class="booking-item-right">
+                    <span class="status-badge status-{{ b.status | lower | replace(' ', '-') }}">{{ b.status }}</span>
+                    {% if b.status == 'Requested' %}
+                    <button onclick="updateBooking({{ b.id }}, 'accept')" class="btn btn-primary btn-sm">Accept</button>
+                    <button onclick="updateBooking({{ b.id }}, 'reject')" class="btn btn-ghost btn-sm">Decline</button>
+                    {% elif b.status == 'Accepted' %}
+                    <button onclick="updateBooking({{ b.id }}, 'start')" class="btn btn-primary btn-sm">Start Job</button>
+                    {% elif b.status == 'In Progress' %}
+                    <button onclick="updateBooking({{ b.id }}, 'complete')" class="btn btn-primary btn-sm">Complete</button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state-sm">
+            <p>No recent bookings. Stay available to receive new requests!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Reviews -->
+    {% if reviews %}
+    <div class="glass-card dashboard-section">
+        <h3>⭐ Recent Reviews</h3>
+        <div class="reviews-list">
+            {% for r in reviews %}
+            <div class="review-item">
+                <div class="review-header">
+                    <span class="review-author">{{ r.customer_name }}</span>
+                    <div class="review-stars">
+                        {% for i in range(5) %}
+                        <span class="star {% if i < r.rating %}star-filled{% endif %}">★</span>
+                        {% endfor %}
+                    </div>
+                    <span class="review-date">{{ r.created_at[:10] }}</span>
+                </div>
+                {% if r.comment %}
+                <p class="review-text">"{{ r.comment }}"</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleAvailability() {
+    fetch('/worker/toggle-availability', { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+            const btn = document.getElementById('availBtn');
+            btn.className = 'avail-btn ' + (data.available ? 'avail-on' : 'avail-off');
+            btn.textContent = data.available ? 'Available' : 'Unavailable';
+            showToast('Status updated: ' + (data.available ? 'Available' : 'Unavailable'), 'success');
+        });
+}
+
+function updateBooking(id, action) {
+    const fd = new FormData();
+    fd.append('booking_id', id);
+    fd.append('action', action);
+    fetch('/worker/update-booking', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Booking updated: ' + data.status, 'success');
+                setTimeout(() => location.reload(), 800);
+            } else {
+                showToast('Failed: ' + (data.error || 'Unknown error'), 'error');
+            }
+        });
+}
+</script>
+{% endblock %}

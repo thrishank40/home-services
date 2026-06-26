@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}About Us – SmartHomeAI{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-header-inner"><h1 class="page-title">About SmartHomeAI</h1><p class="page-subtitle">AI-powered home maintenance made simple, fast, and intelligent</p></div></div>
+<div class="content-page">
+    <div class="content-section glass-card">
+        <h2>🏠 Our Mission</h2>
+        <p>SmartHomeAI is an intelligent home service platform that leverages machine learning to revolutionize how homeowners diagnose and fix home maintenance issues. Our AI engine analyzes your problem description, predicts the issue category, severity level, and estimated repair cost — then matches you with the best-suited professional in your area.</p>
+    </div>
+    <div class="content-section glass-card">
+        <h2>🤖 How Our AI Works</h2>
+        <div class="tech-grid">
+            <div class="tech-item"><h4>TF-IDF Vectorization</h4><p>Natural language processing converts your problem description into numerical features that our models understand.</p></div>
+            <div class="tech-item"><h4>Logistic Regression (Category)</h4><p>Classifies your issue into one of 5 categories: Plumbing, Electrical, Civil, Appliance, or Carpentry with confidence scores.</p></div>
+            <div class="tech-item"><h4>Logistic Regression (Severity)</h4><p>Predicts whether your issue is Minor, Moderate, or Critical, triggering appropriate safety advisories.</p></div>
+            <div class="tech-item"><h4>Linear Regression (Cost)</h4><p>Estimates repair costs based on issue characteristics, helping you budget before booking a professional.</p></div>
+        </div>
+    </div>
+    <div class="content-section glass-card">
+        <h2>📊 Platform Statistics</h2>
+        <div class="about-stats">
+            <div class="about-stat"><span class="about-stat-num">5</span><span>Service Categories</span></div>
+            <div class="about-stat"><span class="about-stat-num">17+</span><span>Expert Workers</span></div>
+            <div class="about-stat"><span class="about-stat-num">3</span><span>AI Models</span></div>
+            <div class="about-stat"><span class="about-stat-num">500+</span><span>Training Samples</span></div>
+        </div>
+    </div>
+    <div class="content-section glass-card">
+        <h2>🎯 Why Choose Us</h2>
+        <ul class="feature-list">
+            <li>✅ Instant AI-powered diagnosis in under 1 second</li>
+            <li>✅ Explainable AI — see which keywords influenced the prediction</li>
+            <li>✅ Smart worker matching based on specialty, rating, and experience</li>
+            <li>✅ Real-time booking tracking from request to completion</li>
+            <li>✅ Safety alerts for critical issues with emergency guidance</li>
+            <li>✅ Preventive maintenance tips and seasonal care recommendations</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

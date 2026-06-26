@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Help Center – SmartHomeAI{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-header-inner"><h1 class="page-title">🆘 Help Center</h1><p class="page-subtitle">Quick guides to get the most out of SmartHomeAI</p></div></div>
+<div class="content-page">
+    <div class="help-grid">
+        <div class="glass-card help-card"><div class="help-icon">👤</div><h3>For Customers</h3>
+            <ol class="help-steps"><li>Create an account or log in</li><li>Go to "Diagnose" and describe your issue</li><li>Review AI analysis results</li><li>Click "Find Workers" to see recommendations</li><li>Select a worker and book the service</li><li>Track your booking status in real-time</li><li>Make payment after service completion</li><li>Leave a rating and review</li></ol>
+        </div>
+        <div class="glass-card help-card"><div class="help-icon">👷</div><h3>For Workers</h3>
+            <ol class="help-steps"><li>Register as a service worker</li><li>Set your category and experience</li><li>Toggle availability on your dashboard</li><li>Receive booking requests from customers</li><li>Accept or decline incoming requests</li><li>Start the job and mark as in-progress</li><li>Complete the job and mark as done</li><li>View your earnings and reviews</li></ol>
+        </div>
+        <div class="glass-card help-card"><div class="help-icon">🤖</div><h3>Understanding AI Results</h3>
+            <ul class="help-steps"><li><strong>Category:</strong> The type of service needed</li><li><strong>Severity:</strong> Minor, Moderate, or Critical</li><li><strong>Cost Estimate:</strong> Predicted repair cost in ₹</li><li><strong>Confidence:</strong> How sure the AI is (%)</li><li><strong>Keywords:</strong> Terms that influenced the prediction</li><li><strong>Safety Advice:</strong> Emergency guidance for critical issues</li></ul>
+        </div>
+    </div>
+    <div class="help-cta glass-card"><h3>Need more help?</h3><p>Check our <a href="{{ url_for('faq') }}">FAQ</a> or <a href="{{ url_for('contact') }}">contact support</a>.</p></div>
+</div>
+{% endblock %}

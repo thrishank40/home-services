@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Login – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card glass-card">
+        <div class="auth-icon">🔐</div>
+        <h2>Welcome Back</h2>
+        <p class="auth-subtitle">Log in to your SmartHomeAI account</p>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <label class="form-label" for="email">Email</label>
+                <input type="email" id="email" name="email" class="form-input" placeholder="you@example.com" required autofocus>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-input" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full btn-large">Login →</button>
+        </form>
+
+        <div class="auth-divider"><span>or</span></div>
+
+        <a href="{{ url_for('admin_login') }}" class="btn btn-ghost btn-full">🛡️ Admin Login</a>
+
+        <p class="auth-footer">Don't have an account? <a href="{{ url_for('register') }}">Sign up →</a></p>
+
+        <div class="auth-demo-accounts">
+            <p class="demo-title">Demo Accounts</p>
+            <div class="demo-accounts-grid">
+                <div class="demo-account">
+                    <span class="demo-role">Customer</span>
+                    <code>priya@example.com</code>
+                    <code>customer123</code>
+                </div>
+                <div class="demo-account">
+                    <span class="demo-role">Worker</span>
+                    <code>rajesh@worker.com</code>
+                    <code>worker123</code>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

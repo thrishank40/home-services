@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ worker.name }} – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1 class="page-title">👷 Worker Profile</h1>
+    </div>
+</div>
+
+<div class="profile-container">
+    <div class="profile-card glass-card">
+        <div class="profile-header">
+            <div class="profile-avatar">{{ worker.name[0] }}</div>
+            <div class="profile-info">
+                <h2>{{ worker.name }}</h2>
+                <span class="cat-badge cat-{{ worker.category | lower }}">{{ worker.category }}</span>
+                <span class="avail-indicator {% if worker.available %}avail-on{% else %}avail-off{% endif %}">
+                    {{ 'Available' if worker.available else 'Unavailable' }}
+                </span>
+            </div>
+            {% if current_user and current_user.role == 'customer' %}
+            <button onclick="toggleFav({{ worker.id }}, this)" class="btn btn-ghost fav-btn {% if is_favorite %}active{% endif %}" id="favBtn">
+                {{ '❤️ Saved' if is_favorite else '🤍 Save' }}
+            </button>
+            {% endif %}
+        </div>
+
+        {% if worker.bio %}
+        <p class="profile-bio">{{ worker.bio }}</p>
+        {% endif %}
+
+        <div class="profile-stats">
+            <div class="pstat">
+                <span class="pstat-val">⭐ {{ worker.rating }}</span>
+                <span class="pstat-label">Rating</span>
+            </div>
+            <div class="pstat">
+                <span class="pstat-val">{{ worker.experience_years }} yrs</span>
+                <span class="pstat-label">Experience</span>
+            </div>
+            <div class="pstat">
+                <span class="pstat-val">{{ worker.jobs_completed }}</span>
+                <span class="pstat-label">Jobs Done</span>
+            </div>
+            <div class="pstat">
+                <span class="pstat-val">{{ worker.total_reviews }}</span>
+                <span class="pstat-label">Reviews</span>
+            </div>
+        </div>
+
+        <div class="profile-details">
+            <div class="detail-row"><span class="detail-icon">📍</span> {{ worker.location }}</div>
+            <div class="detail-row"><span class="detail-icon">📞</span> {{ worker.phone }}</div>
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="glass-card profile-reviews">
+        <h3>⭐ Customer Reviews ({{ reviews|length }})</h3>
+        {% if reviews %}
+        <div class="reviews-list">
+            {% for r in reviews %}
+            <div class="review-item">
+                <div class="review-header">
+                    <span class="review-author">{{ r.customer_name }}</span>
+                    <div class="review-stars">
+                        {% for i in range(5) %}
+                        <span class="star {% if i < r.rating %}star-filled{% endif %}">★</span>
+                        {% endfor %}
+                    </div>
+                    <span class="review-date">{{ r.created_at[:10] }}</span>
+                </div>
+                {% if r.comment %}
+                <p class="review-text">"{{ r.comment }}"</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="no-reviews">No reviews yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleFav(workerId, btn) {
+    fetch(`/customer/toggle-favorite/${workerId}`, { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+            btn.innerHTML = data.favorited ? '❤️ Saved' : '🤍 Save';
+            btn.classList.toggle('active', data.favorited);
+            showToast(data.favorited ? 'Added to favorites' : 'Removed from favorites', 'success');
+        });
+}
+</script>
+{% endblock %}

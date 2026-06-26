@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}FAQ – SmartHomeAI{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-header-inner"><h1 class="page-title">❓ Frequently Asked Questions</h1><p class="page-subtitle">Everything you need to know about SmartHomeAI</p></div></div>
+<div class="content-page">
+    <div class="faq-list">
+        {% set faqs = [
+            ("How does the AI diagnosis work?", "Simply describe your home issue in natural language. Our AI uses TF-IDF text processing and machine learning models to classify the problem category, predict severity, and estimate repair costs — all in under one second."),
+            ("How accurate is the AI prediction?", "Our category classification achieves ~91% accuracy, severity prediction ~88%, and cost estimation has a mean absolute error of ~$30. The AI also provides confidence scores so you can gauge reliability."),
+            ("How are workers matched to my issue?", "Workers are ranked using a weighted scoring algorithm that considers specialty match (30%), customer rating (40%), and years of experience (30%). Category-matching workers are prioritized."),
+            ("Is my data safe?", "Yes. All passwords are hashed using industry-standard algorithms. We do not share your personal data with third parties. See our Privacy Policy for details."),
+            ("How do I book a worker?", "After receiving your AI diagnosis, click 'Find Available Workers' to see recommended professionals. Select a worker and click 'Book Now' to submit your request."),
+            ("Can I track my booking status?", "Absolutely! Every booking has a real-time tracking page showing the status timeline from Requested → Accepted → In Progress → Completed."),
+            ("How does payment work?", "Currently, SmartHomeAI uses a mock payment system for demonstration. In production, we would integrate with Razorpay or Stripe for secure payments."),
+            ("Can workers reject bookings?", "Yes. Workers can accept or decline booking requests based on their availability and schedule. If declined, you can book another worker."),
+            ("What are the service categories?", "We cover 5 categories: Plumbing (leaks, clogs, pipes), Electrical (wiring, circuits, power), Civil (walls, roofs, structure), Appliance (AC, fridge, washing machine), and Carpentry (doors, furniture, wood)."),
+            ("How do I leave a review?", "After your service is completed, visit the booking tracking page and click 'Leave Review'. Rate the worker from 1-5 stars and optionally add a comment."),
+        ] %}
+        {% for question, answer in faqs %}
+        <div class="faq-item glass-card" onclick="this.classList.toggle('open')">
+            <div class="faq-question">
+                <span>{{ question }}</span>
+                <span class="faq-toggle">+</span>
+            </div>
+            <div class="faq-answer"><p>{{ answer }}</p></div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="faq-cta glass-card">
+        <h3>Still have questions?</h3>
+        <p>Our support team is ready to help you.</p>
+        <a href="{{ url_for('contact') }}" class="btn btn-primary">Contact Support →</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – SmartHomeAI{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <div>
+        <h1 class="page-title">📊 Admin Dashboard</h1>
+        <p class="page-subtitle">System overview, analytics, and management</p>
+    </div>
+    <div class="admin-nav-actions">
+        <a href="{{ url_for('admin_bookings') }}" class="btn btn-ghost">📋 Bookings</a>
+        <a href="{{ url_for('admin_workers') }}" class="btn btn-ghost">👷 Workers</a>
+        <a href="{{ url_for('admin_customers') }}" class="btn btn-ghost">👤 Customers</a>
+        <a href="{{ url_for('admin_reviews') }}" class="btn btn-ghost">⭐ Reviews</a>
+        <a href="{{ url_for('admin_analytics') }}" class="btn btn-ghost">📈 Analytics</a>
+        <a href="{{ url_for('admin_logout') }}" class="btn btn-ghost btn-danger">Logout</a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid admin-stats">
+    <div class="stat-card glass-card">
+        <div class="stat-icon">🤖</div>
+        <div class="stat-info">
+            <div class="stat-num">{{ total_predictions }}</div>
+            <div class="stat-title">AI Predictions</div>
+        </div>
+    </div>
+    <div class="stat-card glass-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-info">
+            <div class="stat-num">{{ total_bookings }}</div>
+            <div class="stat-title">Total Bookings</div>
+        </div>
+    </div>
+    <div class="stat-card glass-card">
+        <div class="stat-icon">👤</div>
+        <div class="stat-info">
+            <div class="stat-num">{{ total_customers }}</div>
+            <div class="stat-title">Customers</div>
+        </div>
+    </div>
+    <div class="stat-card glass-card">
+        <div class="stat-icon">👷</div>
+        <div class="stat-info">
+            <div class="stat-num">{{ total_workers }}</div>
+            <div class="stat-title">Workers</div>
+        </div>
+    </div>
+    <div class="stat-card glass-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-info">
+            <div class="stat-num">₹{{ "%.0f"|format(total_revenue) }}</div>
+            <div class="stat-title">Revenue</div>
+        </div>
+    </div>
+    <div class="stat-card glass-card">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-info">
+            <div class="stat-num">{{ avg_rating }}</div>
+            <div class="stat-title">Avg Rating</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="charts-row">
+    <div class="chart-card glass-card">
+        <h3 class="chart-title">📊 Predictions by Category</h3>
+        <canvas id="categoryChart" height="260"></canvas>
+    </div>
+    <div class="chart-card glass-card">
+        <h3 class="chart-title">🎯 Severity Distribution</h3>
+        <canvas id="severityChart" height="260"></canvas>
+    </div>
+</div>
+
+<!-- Booking Status Overview -->
+<div class="metrics-card glass-card">
+    <h3 class="chart-title">📋 Booking Status Overview</h3>
+    <div class="metrics-grid">
+        {% for status, count in status_dist.items() %}
+        <div class="metric-item">
+            <div class="metric-val">{{ count }}</div>
+            <div class="metric-label">{{ status }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Recent Bookings -->
+<div class="glass-card" style="padding:1.5rem;margin-top:1.5rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h3 class="chart-title" style="margin-bottom:0">🕐 Recent Bookings</h3>
+        <a href="{{ url_for('admin_bookings') }}" class="btn btn-ghost" style="font-size:0.85rem">View All</a>
+    </div>
+    {% if recent_bookings %}
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Worker</th>
+                    <th>Category</th>
+                    <th>Severity</th>
+                    <th>Cost</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in recent_bookings %}
+                <tr>
+                    <td>#{{ "%04d" | format(b.id) }}</td>
+                    <td>{{ b.worker_name }}</td>
+                    <td><span class="cat-badge cat-{{ b.predicted_category | lower }}">{{ b.predicted_category }}</span></td>
+                    <td><span class="sev-badge sev-{{ b.severity | lower }}">{{ b.severity }}</span></td>
+                    <td>₹{{ "%.0f"|format(b.estimated_cost * 83) }}</td>
+                    <td><span class="status-badge status-{{ b.status | lower | replace(' ', '-') }}">{{ b.status }}</span></td>
+                    <td><span class="status-badge status-{{ 'completed' if b.payment_status == 'Paid' else 'requested' }}">{{ b.payment_status }}</span></td>
+                    <td>{{ b.created_at[:10] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="text-align:center;padding:2rem;color:var(--text-secondary)">No bookings yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Category Chart
+    const catData = {{ cat_dist | tojson }};
+    if (Object.keys(catData).length > 0) {
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(catData),
+                datasets: [{
+                    label: 'Predictions',
+                    data: Object.values(catData),
+                    backgroundColor: ['#4f8ff7', '#f59e0b', '#ef4444', '#a78bfa', '#34d399'],
+                    borderRadius: 8, borderSkipped: false,
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+    }
+
+    // Severity Doughnut
+    const sevData = {{ sev_dist | tojson }};
+    if (Object.keys(sevData).length > 0) {
+        new Chart(document.getElementById('severityChart'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(sevData),
+                datasets: [{
+                    data: Object.values(sevData),
+                    backgroundColor: ['#34d399', '#f59e0b', '#ef4444'],
+                    borderWidth: 2,
+                }]
+            },
+            options: { responsive: true, cutout: '65%' }
+        });
+    }
+</script>
+{% endblock %}

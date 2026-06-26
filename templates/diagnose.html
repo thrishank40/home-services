@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}Diagnose Issue – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1 class="page-title">🤖 AI Issue Diagnosis</h1>
+        <p class="page-subtitle">Describe your home problem below. Our AI will analyse it instantly.</p>
+    </div>
+</div>
+
+<div class="diagnose-container">
+    <!-- Input Form -->
+    <div class="diagnose-form-card glass-card {% if result %}has-result{% endif %}">
+        <form method="POST" action="{{ url_for('diagnose') }}" id="diagnoseForm" onsubmit="showLoading()">
+            <div class="form-group">
+                <label for="issue_description" class="form-label">
+                    Describe Your Home Issue
+                    <span class="form-hint">Be as specific as possible for better accuracy</span>
+                </label>
+                <textarea id="issue_description" name="issue_description" class="form-textarea"
+                    placeholder="e.g. Water leaking from the pipe under the kitchen sink. The dripping started yesterday and is getting worse..."
+                    rows="5" minlength="10" required>{{ issue_text or '' }}</textarea>
+                <div class="char-counter"><span id="charCount">0</span> characters</div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-large" id="submitBtn">
+                    <span class="btn-text">Analyse with AI</span>
+                    <span class="btn-loading hidden">
+                        <span class="spinner"></span> Analysing...
+                    </span>
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </button>
+                {% if result %}
+                <button type="button" onclick="clearForm()" class="btn btn-ghost btn-large">Clear</button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    {% if result %}
+    <!-- ============================================================
+         RESULTS SECTION
+    ============================================================ -->
+    <div class="results-section" id="resultsSection">
+
+        <!-- Critical Emergency Banner -->
+        {% if result.severity == 'Critical' %}
+        <div class="alert alert-critical">
+            <div class="alert-icon">🚨</div>
+            <div class="alert-body">
+                <h3 class="alert-title">CRITICAL EMERGENCY DETECTED</h3>
+                <p>{{ result.advice }}</p>
+            </div>
+        </div>
+        {% elif result.severity == 'Moderate' %}
+        <div class="alert alert-moderate">
+            <div class="alert-icon">⚠️</div>
+            <div class="alert-body">
+                <h3 class="alert-title">Caution Required</h3>
+                <p>{{ result.advice }}</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-minor">
+            <div class="alert-icon">💡</div>
+            <div class="alert-body">
+                <h3 class="alert-title">Maintenance Suggestion</h3>
+                <p>{{ result.advice }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Main Result Cards Row -->
+        <div class="result-cards-row">
+            <div class="result-card glass-card">
+                <div class="result-card-icon">🏷️</div>
+                <div class="result-card-label">Predicted Category</div>
+                <div class="result-card-value cat-badge cat-{{ result.category | lower }}">
+                    {% if result.category == 'Plumbing' %}💧{% elif result.category == 'Electrical' %}⚡{% elif result.category == 'Civil' %}🧱{% elif result.category == 'Appliance' %}🔌{% elif result.category == 'Carpentry' %}🪵{% endif %}
+                    {{ result.category }}
+                </div>
+            </div>
+            <div class="result-card glass-card">
+                <div class="result-card-icon">📊</div>
+                <div class="result-card-label">Severity Level</div>
+                <div class="result-card-value sev-badge sev-{{ result.severity | lower }}">
+                    {% if result.severity == 'Critical' %}🔴{% elif result.severity == 'Moderate' %}🟡{% else %}🟢{% endif %}
+                    {{ result.severity }}
+                </div>
+            </div>
+            <div class="result-card glass-card">
+                <div class="result-card-icon">💰</div>
+                <div class="result-card-label">Estimated Cost</div>
+                <div class="result-card-value cost-value">
+                    ₹{{ "%.0f"|format(result.estimated_cost * 83) }}
+                    <span class="cost-range">± 15%</span>
+                </div>
+            </div>
+            <div class="result-card glass-card">
+                <div class="result-card-icon">🎯</div>
+                <div class="result-card-label">AI Confidence</div>
+                <div class="result-card-conf">
+                    <div class="conf-pct">{{ result.confidence }}%</div>
+                    <div class="conf-bar-wrap">
+                        <div class="conf-bar-fill"
+                            style="width: {{ result.confidence }}%; background: {% if result.confidence >= 75 %}#22c55e{% elif result.confidence >= 50 %}#f59e0b{% else %}#ef4444{% endif %};"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced AI Details -->
+        <div class="result-cards-row">
+            <div class="result-card glass-card">
+                <div class="result-card-icon">🕐</div>
+                <div class="result-card-label">Est. Repair Time</div>
+                <div class="result-card-value">{{ result.repair_time }}</div>
+            </div>
+            <div class="result-card glass-card">
+                <div class="result-card-icon">👷</div>
+                <div class="result-card-label">Technician Required</div>
+                <div class="result-card-value" style="font-size:0.9rem">{{ result.technician_type }}</div>
+            </div>
+        </div>
+
+        <!-- Explainability: Keywords -->
+        {% if result.keywords %}
+        <div class="xai-card glass-card">
+            <h3 class="xai-title">🔍 AI Explainability — Key Influencing Terms</h3>
+            <p class="xai-subtitle">These words from your description most influenced the prediction:</p>
+            <div class="keyword-chips">
+                {% for kw in result.keywords %}
+                <span class="kw-chip kw-highlight">{{ kw }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Category Probability Distribution -->
+        <div class="cat-dist-card glass-card">
+            <h3 class="xai-title">📈 Category Probability Distribution</h3>
+            <div class="cat-dist-bars">
+                {% for cat, pct in result.cat_distribution.items() %}
+                <div class="cat-dist-row">
+                    <span class="cat-dist-label">{{ cat }}</span>
+                    <div class="cat-dist-bar-wrap">
+                        <div class="cat-dist-bar-fill {% if cat == result.category %}active-cat{% endif %}"
+                            style="width: {{ pct }}%"></div>
+                    </div>
+                    <span class="cat-dist-pct">{{ pct }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Alternative Suggestions -->
+        {% if result.alternative_suggestions %}
+        <div class="glass-card" style="padding:1.5rem">
+            <h3 class="xai-title">🔧 Alternative Repair Suggestions</h3>
+            <ul class="tips-list">
+                {% for tip in result.alternative_suggestions %}
+                <li>{{ tip }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Maintenance Tips -->
+        {% if result.maintenance_tips %}
+        <div class="glass-card" style="padding:1.5rem">
+            <h3 class="xai-title">🛠️ Preventive Maintenance Tips</h3>
+            <ul class="tips-list">
+                {% for tip in result.maintenance_tips %}
+                <li>{{ tip }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Seasonal Tips -->
+        {% if result.seasonal_tips %}
+        <div class="glass-card" style="padding:1.5rem">
+            <h3 class="xai-title">🌤️ Seasonal Care Recommendations</h3>
+            <ul class="tips-list">
+                {% for tip in result.seasonal_tips %}
+                <li>{{ tip }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div class="result-actions">
+            <a href="{{ url_for('workers', category=result.category) }}" class="btn btn-primary btn-large">
+                👷 Find Available Workers →
+            </a>
+            <button onclick="window.print()" class="btn btn-ghost btn-large">🖨 Print Report</button>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="alert alert-critical" style="margin-top:1.5rem">
+        <div class="alert-icon">❌</div>
+        <div class="alert-body">
+            <h3 class="alert-title">Prediction Failed</h3>
+            <p>Please try again with a more detailed description.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const textarea = document.getElementById('issue_description');
+    const counter = document.getElementById('charCount');
+    textarea.addEventListener('input', () => {
+        counter.textContent = textarea.value.length;
+    });
+    counter.textContent = textarea.value.length;
+
+    function clearForm() {
+        textarea.value = '';
+        counter.textContent = 0;
+        window.location.href = "{{ url_for('diagnose') }}";
+    }
+</script>
+{% endblock %}

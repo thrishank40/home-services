@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Favorite Workers – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1 class="page-title">❤️ Favorite Workers</h1>
+        <p class="page-subtitle">Workers you've saved for quick access</p>
+    </div>
+</div>
+
+<div class="dashboard-container">
+    {% if favorites %}
+    <div class="workers-grid">
+        {% for w in favorites %}
+        <div class="worker-card glass-card">
+            <div class="worker-avatar">{{ w.name[0] }}</div>
+            <div class="worker-info">
+                <h3 class="worker-name">{{ w.name }}</h3>
+                <span class="worker-cat cat-badge cat-{{ w.category | lower }}">{{ w.category }}</span>
+            </div>
+            <div class="worker-stats">
+                <div class="wstat">
+                    <span class="wstat-icon">⭐</span>
+                    <span class="wstat-val">{{ w.rating }}</span>
+                    <span class="wstat-label">Rating</span>
+                </div>
+                <div class="wstat">
+                    <span class="wstat-icon">🕐</span>
+                    <span class="wstat-val">{{ w.experience_years }}yr</span>
+                    <span class="wstat-label">Experience</span>
+                </div>
+                <div class="wstat">
+                    <span class="wstat-icon">✅</span>
+                    <span class="wstat-val">{{ w.jobs_completed }}</span>
+                    <span class="wstat-label">Jobs Done</span>
+                </div>
+            </div>
+            <div class="worker-location">📍 {{ w.location }}</div>
+            <div class="worker-actions-row">
+                <a href="{{ url_for('worker_profile', worker_id=w.id) }}" class="btn btn-primary btn-sm">View Profile</a>
+                <button onclick="toggleFav({{ w.id }}, this)" class="btn btn-ghost btn-sm fav-btn active">❤️ Saved</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state glass-card">
+        <div class="empty-icon">💔</div>
+        <h3>No favorites yet</h3>
+        <p>When you find workers you like, click the ❤️ button to save them here.</p>
+        <a href="{{ url_for('diagnose') }}" class="btn btn-primary">🔍 Find Workers</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleFav(workerId, btn) {
+    fetch(`/customer/toggle-favorite/${workerId}`, { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+            if (!data.favorited) {
+                btn.closest('.worker-card').style.opacity = '0.5';
+                btn.innerHTML = '🤍 Removed';
+                showToast('Worker removed from favorites', 'info');
+            }
+        });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Leave a Review – SmartHomeAI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1 class="page-title">⭐ Rate & Review</h1>
+        <p class="page-subtitle">Share your experience for booking #{{ "%04d" | format(booking.id) }}</p>
+    </div>
+</div>
+
+<div class="review-container">
+    <!-- Booking Summary -->
+    <div class="glass-card review-summary">
+        <h3>Booking Summary</h3>
+        <div class="conf-row"><span class="conf-key">👷 Worker</span><span class="conf-val">{{ booking.worker_name }}</span></div>
+        <div class="conf-row"><span class="conf-key">🏷️ Category</span><span class="conf-val cat-badge cat-{{ booking.predicted_category | lower }}">{{ booking.predicted_category }}</span></div>
+        <div class="conf-row"><span class="conf-key">📝 Issue</span><span class="conf-val issue-text">{{ booking.issue_description[:80] }}</span></div>
+    </div>
+
+    {% if existing_review %}
+    <div class="glass-card review-existing">
+        <h3>✅ Your Review</h3>
+        <div class="review-stars-display">
+            {% for i in range(5) %}
+            <span class="star {% if i < existing_review.rating %}star-filled{% endif %}">★</span>
+            {% endfor %}
+            <span class="review-rating-text">{{ existing_review.rating }}/5</span>
+        </div>
+        {% if existing_review.comment %}
+        <p class="review-comment">"{{ existing_review.comment }}"</p>
+        {% endif %}
+        <p class="review-date">Submitted on {{ existing_review.created_at[:10] }}</p>
+    </div>
+    {% else %}
+    <!-- Review Form -->
+    <div class="glass-card review-form-card">
+        <h3>How was your experience?</h3>
+        <form method="POST" action="{{ url_for('review_booking', booking_id=booking.id) }}">
+            <div class="form-group">
+                <label class="form-label">Rating</label>
+                <div class="star-rating" id="starRating">
+                    {% for i in range(1, 6) %}
+                    <span class="star-btn" data-value="{{ i }}" onclick="setRating({{ i }})">★</span>
+                    {% endfor %}
+                </div>
+                <input type="hidden" name="rating" id="ratingInput" value="5">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="comment">Your Review (Optional)</label>
+                <textarea id="comment" name="comment" class="form-textarea" rows="4"
+                    placeholder="Share details about your experience with this worker..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-large">Submit Review</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function setRating(val) {
+    document.getElementById('ratingInput').value = val;
+    document.querySelectorAll('.star-btn').forEach((star, idx) => {
+        star.classList.toggle('star-filled', idx < val);
+    });
+}
+// Initialize with 5 stars
+setRating(5);
+</script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Manage Bookings – Admin{% endblock %}
+{% block content %}
+<div class="admin-header">
+    <div><h1 class="page-title">📋 All Bookings</h1><p class="page-subtitle">View and manage all platform bookings</p></div>
+    <div class="admin-nav-actions">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost">← Dashboard</a>
+        <a href="{{ url_for('admin_logout') }}" class="btn btn-ghost btn-danger">Logout</a>
+    </div>
+</div>
+<div class="glass-card" style="padding:1.5rem;max-width:1200px;margin:0 auto">
+    {% if bookings %}
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr><th>ID</th><th>Issue</th><th>Category</th><th>Severity</th><th>Cost</th><th>Worker</th><th>Status</th><th>Payment</th><th>Date</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr id="row-{{ b.id }}">
+                    <td>#{{ "%04d" | format(b.id) }}</td>
+                    <td class="issue-cell">{{ b.issue_description[:40] }}…</td>
+                    <td><span class="cat-badge cat-{{ b.predicted_category | lower }}">{{ b.predicted_category }}</span></td>
+                    <td><span class="sev-badge sev-{{ b.severity | lower }}">{{ b.severity }}</span></td>
+                    <td>₹{{ "%.0f"|format(b.estimated_cost * 83) }}</td>
+                    <td>{{ b.worker_name }}</td>
+                    <td>
+                        <select class="status-select" onchange="updateStatus({{ b.id }}, this.value)" id="sel-{{ b.id }}">
+                            {% for s in ['Requested','Accepted','In Progress','Completed','Cancelled'] %}
+                            <option value="{{ s }}" {% if b.status == s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td><span class="status-badge status-{{ 'completed' if b.payment_status == 'Paid' else 'requested' }}">{{ b.payment_status }}</span></td>
+                    <td>{{ b.created_at[:10] }}</td>
+                    <td><a href="{{ url_for('booking_tracking', booking_id=b.id) }}" class="btn btn-ghost btn-sm">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-icon">📋</div><h3>No bookings yet</h3></div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function updateStatus(id, status) {
+    const fd = new FormData();
+    fd.append('booking_id', id);
+    fd.append('status', status);
+    fetch('/admin/update-status', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) showToast('Status updated: ' + data.status, 'success');
+            else showToast('Failed: ' + (data.error || 'Unknown'), 'error');
+        });
+}
+</script>
+{% endblock %}

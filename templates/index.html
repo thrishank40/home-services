@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}SmartHomeAI — AI-Powered Home Maintenance Platform{% endblock %}
+
+{% block content %}
+<!-- Background Orbs -->
+<div class="hero-bg-orb orb-1"></div>
+<div class="hero-bg-orb orb-2"></div>
+<div class="hero-bg-orb orb-3"></div>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-badge">
+            <span class="badge-dot"></span>
+            AI-Powered Platform
+        </div>
+        <h1 class="hero-title">
+            Smart Home<br>
+            <span class="gradient-text">Issue Diagnosis</span>
+        </h1>
+        <p class="hero-tagline">
+            Describe your home problem in plain English. Our multi-model AI engine instantly predicts the issue category, severity level, estimated cost, and matches you with the best-suited professional.
+        </p>
+        <div class="hero-features">
+            <span class="feature-pill">🤖 ML-Powered</span>
+            <span class="feature-pill">⚡ Instant Results</span>
+            <span class="feature-pill">🔍 Explainable AI</span>
+            <span class="feature-pill">👷 Smart Matching</span>
+            <span class="feature-pill">📊 Cost Prediction</span>
+        </div>
+        <div class="hero-cta">
+            <a href="{{ url_for('diagnose') }}" class="btn btn-primary btn-large">🔍 Diagnose Issue Now →</a>
+            <a href="{{ url_for('about') }}" class="btn btn-ghost btn-large">Learn More</a>
+        </div>
+        <div class="hero-stats">
+            <div class="stat-item">
+                <span class="stat-value">3</span>
+                <span class="stat-label">AI Models</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-value">5</span>
+                <span class="stat-label">Categories</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-value">&lt;1s</span>
+                <span class="stat-label">Response</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-value">91%</span>
+                <span class="stat-label">Accuracy</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        <div class="ai-card-demo glass-card">
+            <div class="demo-header">
+                <span class="demo-dot red"></span>
+                <span class="demo-dot yellow"></span>
+                <span class="demo-dot green"></span>
+                <span class="demo-title">AI Analysis</span>
+            </div>
+            <p class="demo-issue-text">"Water is leaking from the pipe under the kitchen sink and the floor is getting wet…"</p>
+            <div class="demo-results">
+                <div class="demo-result-row">
+                    <span class="demo-label">Category</span>
+                    <span class="demo-badge badge-blue">💧 Plumbing</span>
+                </div>
+                <div class="demo-result-row">
+                    <span class="demo-label">Severity</span>
+                    <span class="demo-badge badge-yellow">⚠️ Moderate</span>
+                </div>
+                <div class="demo-result-row">
+                    <span class="demo-label">Cost Est.</span>
+                    <span class="demo-value">₹2,075</span>
+                </div>
+                <div class="demo-result-row">
+                    <span class="demo-label">Confidence</span>
+                    <div class="demo-conf-bar">
+                        <div class="demo-conf-fill" style="width: 91.5%"></div>
+                    </div>
+                    <span class="demo-conf-pct">91.5%</span>
+                </div>
+            </div>
+            <div class="demo-keywords">
+                <span class="kw-chip">water</span>
+                <span class="kw-chip">leaking</span>
+                <span class="kw-chip">pipe</span>
+                <span class="kw-chip">sink</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="section section-alt">
+    <div class="section-container">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">From issue description to professional help in 4 simple steps</p>
+        <div class="steps-grid">
+            <div class="step-card glass-card">
+                <span class="step-num">01</span>
+                <div class="step-icon">📝</div>
+                <h3>Describe Issue</h3>
+                <p>Write about your home issue in plain English. The more detail, the better the AI prediction.</p>
+            </div>
+            <div class="step-card glass-card">
+                <span class="step-num">02</span>
+                <div class="step-icon">🤖</div>
+                <h3>AI Analysis</h3>
+                <p>Our multi-model ML pipeline classifies the category, predicts severity, and estimates repair cost.</p>
+            </div>
+            <div class="step-card glass-card">
+                <span class="step-num">03</span>
+                <div class="step-icon">👷</div>
+                <h3>Smart Matching</h3>
+                <p>We rank available workers by specialty match, rating, and experience. You choose the best fit.</p>
+            </div>
+            <div class="step-card glass-card">
+                <span class="step-num">04</span>
+                <div class="step-icon">✅</div>
+                <h3>Book & Track</h3>
+                <p>Book your worker, track real-time progress, and leave a review when done.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Service Categories -->
+<section class="section">
+    <div class="section-container">
+        <h2 class="section-title">Service Categories</h2>
+        <p class="section-subtitle">Our AI detects issues across 5 home service domains</p>
+        <div class="categories-grid">
+            <div class="category-card glass-card">
+                <div class="cat-icon">💧</div>
+                <h3>Plumbing</h3>
+                <p>Leaks, clogs, pipe repairs, water heater issues, drain cleaning</p>
+            </div>
+            <div class="category-card glass-card">
+                <div class="cat-icon">⚡</div>
+                <h3>Electrical</h3>
+                <p>Wiring, circuits, outlets, switches, panel upgrades, lighting</p>
+            </div>
+            <div class="category-card glass-card">
+                <div class="cat-icon">🧱</div>
+                <h3>Civil / Structural</h3>
+                <p>Cracks, walls, roofing, waterproofing, damp, foundation</p>
+            </div>
+            <div class="category-card glass-card">
+                <div class="cat-icon">🔌</div>
+                <h3>Appliance Repair</h3>
+                <p>AC, refrigerator, washing machine, microwave, fan, heater</p>
+            </div>
+            <div class="category-card glass-card">
+                <div class="cat-icon">🪵</div>
+                <h3>Carpentry</h3>
+                <p>Doors, furniture, cabinets, shelving, flooring, woodwork</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-banner">
+    <div class="cta-inner">
+        <h2>Ready to Diagnose?</h2>
+        <p>Let our AI analyze your home issue in under one second. It's free, fast, and intelligent.</p>
+        <a href="{{ url_for('diagnose') }}" class="btn btn-primary btn-large">🔍 Start Free Diagnosis</a>
+    </div>
+</section>
+{% endblock %}
